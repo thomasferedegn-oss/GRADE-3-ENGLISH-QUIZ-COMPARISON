@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grade 3 Full English Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .hidden { display: none; }
+        .correct { border: 2px solid #10b981; background-color: #ecfdf5; }
+        .wrong { border: 2px solid #ef4444; background-color: #fef2f2; }
+        .skip { border: 2px dashed #94a3b8; background-color: #f8fafc; }
+        .speaker-btn { transition: transform 0.2s; }
+        .speaker-btn:active { transform: scale(0.9); }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        .loading-audio { animation: pulse 1.5s infinite; }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen font-sans">
+
+    <!-- Header -->
+    <header class="bg-blue-600 text-white py-4 shadow-md sticky top-0 z-50">
+        <div class="container mx-auto px-4 flex justify-between items-center">
+            <h1 class="text-xl font-bold text-white">Grade 3 English Full Quiz</h1>
+            <button onclick="toggleReference()" class="bg-yellow-400 hover:bg-yellow-500 text-blue-900 px-3 py-1 rounded-full text-xs font-bold shadow-sm">
+                📖 Reference / መርጃ
+            </button>
+        </div>
+    </header>
+
+    <!-- Reference Sidebar -->
+    <div id="reference-panel" class="fixed inset-y-0 right-0 w-full md:w-1/2 bg-white shadow-2xl z-50 p-6 overflow-y-auto transform translate-x-full transition-transform duration-300 ease-in-out border-l">
+        <div class="flex justify-between items-center mb-4">
+            <h2 class="text-xl font-bold text-blue-600">Reference Material</h2>
+            <button onclick="toggleReference()" class="text-gray-500 text-3xl">&times;</button>
+        </div>
+        
+        <div class="prose prose-sm max-w-none">
+            <h3 class="bg-blue-100 p-2 rounded text-sm font-bold">Text: The Clay Coffee Pot</h3>
+            <p class="text-gray-700 text-sm leading-relaxed mb-4">
+                In many parts of Ethiopia, the <strong>Jabena</strong> (coffee pot) is the most important item in the kitchen... It is made by <strong>skilled potters</strong>, often women... They use a special type of <strong>clay</strong>... mixed with water until it is <strong>soft and smooth</strong>... it is <strong>polished</strong> with a smooth stone... requires a lot of <strong>patience</strong>.
+            </p>
+
+            <h3 class="bg-blue-100 p-2 rounded text-sm font-bold">Student Data Table</h3>
+            <div class="overflow-x-auto mt-2">
+                <table class="min-w-full text-[11px] border-collapse border border-gray-300">
+                    <thead>
+                        <tr class="bg-gray-100 font-bold">
+                            <th class="border p-1">Name</th>
+                            <th class="border p-1">Age</th>
+                            <th class="border p-1">Weight</th>
+                            <th class="border p-1">Height</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td class="border p-1">Fasika</td><td class="border p-1">12 yrs</td><td class="border p-1">45 kg</td><td class="border p-1">150 cm</td></tr>
+                        <tr><td class="border p-1">Beshatu</td><td class="border p-1">10 yrs</td><td class="border p-1">38 kg</td><td class="border p-1">142 cm</td></tr>
+                        <tr><td class="border p-1">Soressa</td><td class="border p-1">10 yrs</td><td class="border p-1">40 kg</td><td class="border p-1">145 cm</td></tr>
+                        <tr><td class="border p-1">Semira</td><td class="border p-1">9 yrs</td><td class="border p-1">35 kg</td><td class="border p-1">138 cm</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <main class="container mx-auto px-4 py-6 max-w-2xl">
+        <!-- Registration -->
+        <div id="registration-screen" class="bg-white rounded-xl shadow-lg p-8">
+            <h2 class="text-xl font-bold mb-4 text-center">Student Registration</h2>
+            <div class="space-y-4">
+                <input type="text" id="student-name" class="w-full p-3 border rounded shadow-sm" placeholder="Full Name">
+                <input type="text" id="student-id" class="w-full p-3 border rounded shadow-sm" placeholder="Student ID Number">
+                <button onclick="startQuiz()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg transition">Start Complete Quiz</button>
+            </div>
+        </div>
+
+        <!-- Quiz Section -->
+        <div id="quiz-screen" class="hidden">
+            <div class="flex items-center gap-4 mb-4">
+                <div class="flex-1 bg-gray-200 rounded-full h-2">
+                    <div id="progress-bar" class="bg-blue-600 h-2 rounded-full transition-all" style="width: 0%"></div>
+                </div>
+                <span id="progress-text" class="text-xs font-bold text-gray-400"></span>
+            </div>
+
+            <div id="question-container" class="bg-white rounded-xl shadow-lg p-6 min-h-[420px]"></div>
+
+            <div class="flex flex-wrap gap-2 mt-6">
+                <button id="back-btn" onclick="prevQuestion()" class="bg-gray-200 text-gray-700 px-6 py-2 rounded-lg hidden">Back</button>
+                <button id="skip-btn" onclick="skipQuestion()" class="bg-yellow-100 text-yellow-700 border border-yellow-300 px-6 py-2 rounded-lg">Skip</button>
+                <button id="next-btn" onclick="nextQuestion()" class="bg-blue-600 text-white px-8 py-2 rounded-lg ml-auto hidden">Next</button>
+                <button id="submit-btn" onclick="showResults()" class="bg-green-600 text-white px-8 py-2 rounded-lg ml-auto hidden">Submit All</button>
+            </div>
+        </div>
+
+        <!-- Result Section -->
+        <div id="result-screen" class="hidden bg-white rounded-xl shadow-lg p-8 text-center">
+            <h2 class="text-3xl font-bold mb-2">Quiz Complete!</h2>
+            <p class="text-gray-500 mb-6" id="student-summary"></p>
+            <div id="score-display" class="text-6xl font-bold text-blue-600 mb-8"></div>
+            <button onclick="emailResults()" class="w-full bg-blue-600 text-white font-bold py-3 rounded-lg mb-4">Email Result to Teacher</button>
+            <button onclick="location.reload()" class="text-gray-400 underline text-sm">Restart</button>
+        </div>
+    </main>
+
+    <script>
+        const apiKey = "";
+        const quizData = [
+            // PART 1: COMPREHENSION
+            { question: "Who makes a coffee pot (Jabena)?", options: ["Men hunters", "Skilled women potters", "Children at school", "Farmers"], correct: 1, explanation: "Often women potters who learned the craft from their mothers." },
+            { question: "What is a coffee pot (Jabena) made of?", options: ["Wood", "Plastic", "Special Clay", "Metal"], correct: 2, explanation: "Potters use a special type of clay found near riverbanks." },
+            { question: "Which of the pictures in the book is a coffee pot?", options: ["Picture 1", "Picture 2", "Picture 3", "Picture 4"], correct: 1, explanation: "Picture 2 shows the traditional Ethiopian Jabena." },
+            { question: "What kind of clay objects are found in your home?", options: ["Large water jars", "Small bowls", "Both jars and bowls", "Plastic bottles"], correct: 2, explanation: "Many people use clay objects like water jars or small bowls." },
+
+            // PART 2: ALL VOCABULARY MATCHING (A-K)
+            { question: "Match: Rural", options: ["a. Free time", "b. Near place (area)", "d. Money", "g. Out of city"], correct: 3, explanation: "Rural refers to living out of the city." },
+            { question: "Match: Income", options: ["d. Money", "f. Many", "e. Make", "c. Working for money"], correct: 0, explanation: "Income is money received for work." },
+            { question: "Match: A lot of", options: ["b. Near place", "f. Many", "k. To grow", "e. Make"], correct: 1, explanation: "A lot of means many." },
+            { question: "Match: Prepare", options: ["k. To grow", "e. Make", "a. Free time", "j. Goodness"], correct: 1, explanation: "Prepare means to make or get ready." },
+            { question: "Match: Holiday", options: ["a. Free time", "d. Money", "g. Out of city", "k. To grow"], correct: 0, explanation: "Holiday is a time for rest or free time." },
+            { question: "Match: Wedding ceremony", options: ["h. For the dead", "i. For marriage", "a. Free time", "j. Goodness"], correct: 1, explanation: "A ceremony for marriage." },
+            { question: "Match: Funeral ceremony", options: ["i. Marriage", "h. Ceremony for the dead", "f. Many", "g. Out of city"], correct: 1, explanation: "A ceremony for the dead." },
+            { question: "Match: Bring up", options: ["e. Make", "k. To grow", "j. Quality", "d. Money"], correct: 1, explanation: "Bring up means to grow or raise." },
+            { question: "Match: Surrounding", options: ["a. Free time", "b. Near place (area)", "g. Out of city", "f. Many"], correct: 1, explanation: "The area or near place around you." },
+            { question: "Match: Taste", options: ["j. The goodness or badness", "d. Money", "e. Make", "i. Marriage"], correct: 0, explanation: "Taste describes the quality (good or bad) of food." },
+
+            // PART 3: GRAMMAR (TALLER/HEAVIER/CLEVERER) - ALL ITEMS
+            { question: "Tariku is ............................ (tall) than Lendamo.", options: ["tall", "taller", "tallest", "more tall"], correct: 1, explanation: "Comparative of tall is taller." },
+            { question: "Mahlet is ............................ (heavy) than Almaz.", options: ["heavyer", "more heavy", "heavier", "heavy"], correct: 2, explanation: "Comparative of heavy is heavier (y changes to i)." },
+            { question: "Gutu is ............................ (light) than Bontu.", options: ["light", "lighter", "lightest", "more light"], correct: 1, explanation: "Comparative of light is lighter." },
+            { question: "Halima is ............................ (fat) than Merima.", options: ["fat", "fatter", "fatest", "more fat"], correct: 1, explanation: "Double the 't' for fat -> fatter." },
+            { question: "Daniel is ............................ (clever) than Fanuel.", options: ["cleverer", "cleverest", "most clever", "clever"], correct: 0, explanation: "Comparative of clever is cleverer." },
+            { question: "Ato Nebiyu is ............................ (old) than Ato Getachew.", options: ["old", "older", "oldest", "more old"], correct: 1, explanation: "Comparative of old is older." },
+            { question: "Zeberga is ............................ (intelligent) than Hagos.", options: ["intelligent", "intelligenter", "more intelligent", "most intelligent"], correct: 2, explanation: "For long words, use 'more intelligent'." },
+            { question: "Hiwot is ............................ (short) than Haregua.", options: ["shorter", "short", "shortest", "more short"], correct: 0, explanation: "Comparative of short is shorter." },
+            { question: "Defersha is ............................ (as…as/old) his friend, Alemu.", options: ["as old than", "as old as", "older as", "as older as"], correct: 1, explanation: "Use 'as...as' for equality." },
+
+            // PART 4: DATA TABLE ANALYSIS (FROM FILE LOGIC)
+            { question: "Fasika (12 yrs) is __________ than Beshatu, Soressa, and Semira (age).", options: ["the oldest", "younger", "taller", "heavier"], correct: 0, explanation: "Fasika is 12, which is more than 10 or 9." },
+            { question: "Semira (9 yrs) is __________ than the other three people in the group (age).", options: ["the oldest", "the youngest", "the tallest", "the heaviest"], correct: 1, explanation: "9 is the lowest age in the group." },
+            { question: "Fasika (150 cm) is __________ than Beshatu, Semira, and Soressa (height).", options: ["shorter", "the tallest", "the heaviest", "older"], correct: 1, explanation: "150 cm is the highest height." },
+            { question: "Beshatu (142 cm) is __________ than Soressa (145 cm) and Semira (138 cm)?", options: ["taller than Semira", "shorter than Semira", "the tallest", "older"], correct: 0, explanation: "Beshatu is 142, taller than Semira (138) but shorter than Soressa (145)." },
+            { question: "Fasika (45 kg) is __________ than Beshatu, Semira, and Soressa (weight).", options: ["the lightest", "the heaviest", "shorter", "older"], correct: 1, explanation: "45 kg is the most weight." },
+            { question: "Semira (35 kg) is __________ than Beshatu (38 kg) and Fasika (45 kg) (weight).", options: ["lighter", "heavier", "taller", "older"], correct: 0, explanation: "35 is less than 38 or 45." },
+            { question: "Beshatu is __________ than Semira in age, but __________ than her in height.", options: ["younger/shorter", "older/taller", "older/shorter", "younger/taller"], correct: 1, explanation: "Beshatu (10yrs/142cm) vs Semira (9yrs/138cm)." },
+            { question: "Soressa is __________ than Beshatu, even though they are the same age (10).", options: ["shorter", "taller", "older", "younger"], correct: 1, explanation: "Soressa is 145cm, Beshatu is 142cm." },
+            { question: "Beshatu is __________ than Soressa, but Soressa is __________ than Beshatu.", options: ["heavier/taller", "lighter/taller", "taller/heavier", "younger/older"], correct: 1, explanation: "Beshatu is 38kg (lighter) vs Soressa 40kg (heavier/taller)." }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let userAnswers = new Array(quizData.length).fill(null);
+        let studentName = "", studentId = "";
+
+        function toggleReference() { document.getElementById('reference-panel').classList.toggle('translate-x-full'); }
+
+        function startQuiz() {
+            studentName = document.getElementById('student-name').value;
+            studentId = document.getElementById('student-id').value;
+            if (!studentName || !studentId) return alert("Enter Name and ID");
+            document.getElementById('registration-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const q = quizData[currentQuestion];
+            const container = document.getElementById('question-container');
+            const answered = userAnswers[currentQuestion] !== null;
+            const skipped = userAnswers[currentQuestion] === 'skipped';
+
+            let html = `
+                <div class="flex justify-between items-center mb-4">
+                    <span class="text-blue-600 font-bold text-xs uppercase tracking-widest">Question ${currentQuestion + 1} / ${quizData.length}</span>
+                    <button onclick="speakText(null)" class="speaker-btn bg-blue-50 text-blue-600 p-2 rounded-full border border-blue-200">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path></svg>
+                    </button>
+                </div>
+                <h3 id="question-text" class="text-lg font-bold text-gray-800 mb-6 leading-tight">${q.question}</h3>
+                <div class="space-y-2">
+            `;
+
+            q.options.forEach((opt, idx) => {
+                let css = "border-gray-200 hover:bg-gray-50";
+                if (answered && !skipped) {
+                    if (idx === q.correct) css = "correct";
+                    else if (userAnswers[currentQuestion] === idx) css = "wrong";
+                    else css = "opacity-50 border-gray-100";
+                }
+                html += `<button onclick="selectOption(${idx})" ${(answered || skipped) ? 'disabled' : ''} class="w-full text-left p-4 rounded-xl border-2 font-medium transition-all ${css}">${opt}</button>`;
+            });
+
+            if (skipped) {
+                html += `<div class="mt-4 p-3 skip border rounded-lg text-sm italic text-gray-500 text-center">Skipped.</div>`;
+            } else if (answered) {
+                html += `
+                    <div class="mt-4 p-4 bg-blue-50 border-l-4 border-blue-500 rounded-lg flex items-start gap-3">
+                        <div class="flex-1">
+                            <span class="text-[10px] font-bold text-blue-500 uppercase block mb-1">Explanation</span>
+                            <div id="explanation-text" class="text-sm italic text-blue-800">${q.explanation}</div>
+                        </div>
+                        <button onclick="speakText('explanation-text')" class="speaker-btn mt-2">
+                             <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path></svg>
+                        </button>
+                    </div>`;
+            }
+
+            container.innerHTML = html;
+            updateUI();
+        }
+
+        function selectOption(idx) {
+            userAnswers[currentQuestion] = idx;
+            if (idx === quizData[currentQuestion].correct) score++;
+            loadQuestion();
+        }
+
+        function skipQuestion() {
+            userAnswers[currentQuestion] = 'skipped';
+            nextQuestion();
+        }
+
+        function updateUI() {
+            const answered = userAnswers[currentQuestion] !== null;
+            document.getElementById('back-btn').classList.toggle('hidden', currentQuestion === 0);
+            document.getElementById('skip-btn').classList.toggle('hidden', answered);
+            const isLast = currentQuestion === quizData.length - 1;
+            document.getElementById('next-btn').classList.toggle('hidden', isLast || !answered);
+            document.getElementById('submit-btn').classList.toggle('hidden', !isLast || !answered);
+            const progress = ((currentQuestion + 1) / quizData.length) * 100;
+            document.getElementById('progress-bar').style.width = `${progress}%`;
+            document.getElementById('progress-text').innerText = `${currentQuestion + 1} / ${quizData.length}`;
+        }
+
+        function nextQuestion() { if (currentQuestion < quizData.length - 1) { currentQuestion++; loadQuestion(); } }
+        function prevQuestion() { if (currentQuestion > 0) { currentQuestion--; loadQuestion(); } }
+
+        function showResults() {
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            document.getElementById('score-display').innerText = `${score} / ${quizData.length}`;
+            document.getElementById('student-summary').innerText = `Student: ${studentName} | ID: ${studentId}`;
+        }
+
+        function emailResults() {
+            const body = `Quiz: Grade 3 Full English\nStudent: ${studentName}\nScore: ${score}/${quizData.length}\nPercentage: ${Math.round((score/quizData.length)*100)}%`;
+            window.location.href = `mailto:mesayferedegn2@gmail.com?subject=Full Result: ${studentName}&body=${encodeURIComponent(body)}`;
+        }
+
+        async function speakText(elementId) {
+            let originalText = elementId ? document.getElementById(elementId).innerText : document.getElementById('question-text').innerText;
+            
+            // Format text to say "blank" instead of dots or underscores
+            const cleanedText = originalText.replace(/\.{2,}/g, " blank ").replace(/_{2,}/g, " blank ");
+
+            const btn = event.currentTarget;
+            btn.classList.add('loading-audio');
+            btn.disabled = true;
+
+            try {
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
+                const payload = {
+                    contents: [{ parts: [{ text: `Say in a clear British accent: ${cleanedText}` }] }],
+                    generationConfig: {
+                        responseModalities: ["AUDIO"],
+                        speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Puck" } } }
+                    }
+                };
+                const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+                const result = await res.json();
+                const inlineData = result.candidates[0].content.parts[0].inlineData;
+                playAudio(inlineData);
+            } catch (err) {
+                console.error(err);
+            } finally {
+                btn.classList.remove('loading-audio');
+                btn.disabled = false;
+            }
+        }
+
+        function playAudio(inlineData) {
+            const sampleRate = parseInt(inlineData.mimeType.match(/rate=(\d+)/)?.[1] || "24000");
+            const wavBuffer = pcmToWav(inlineData.data, sampleRate);
+            const blob = new Blob([wavBuffer], { type: 'audio/wav' });
+            new Audio(URL.createObjectURL(blob)).play();
+        }
+
+        function pcmToWav(base64Pcm, sampleRate) {
+            const pcmData = Uint8Array.from(atob(base64Pcm), c => c.charCodeAt(0));
+            const buffer = new ArrayBuffer(44 + pcmData.length);
+            const view = new DataView(buffer);
+            const writeString = (off, s) => { for(let i=0;i<s.length;i++) view.setUint8(off+i, s.charCodeAt(i)); };
+            writeString(0, 'RIFF'); view.setUint32(4, 36 + pcmData.length, true); writeString(8, 'WAVE');
+            writeString(12, 'fmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+            view.setUint32(24, sampleRate, true); view.setUint32(28, sampleRate * 2, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+            writeString(36, 'data'); view.setUint32(40, pcmData.length, true);
+            new Uint8Array(buffer, 44).set(pcmData);
+            return buffer;
+        }
+    </script>
+</body>
+</html>
